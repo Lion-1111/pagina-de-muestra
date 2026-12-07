@@ -15,14 +15,6 @@ export const Route = createFileRoute("/")({
         content:
           "Despacho Jurídico Zavala en Santiago de Querétaro, zona norte cerca de Juriquilla. Asesoría jurídica en general: Familiar, Civil, Mercantil y Laboral.",
       },
-      { property: "og:title", content: "Despacho Jurídico Zavala — Santiago de Querétaro" },
-      {
-        property: "og:description",
-        content:
-          "Asesoría jurídica en general en zona norte de Querétaro. Atención profesional, empatía y seguimiento cercano en cada caso.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,

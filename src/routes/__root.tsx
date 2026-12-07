@@ -8,10 +8,25 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { createServerFn } from "@tanstack/react-start";
 
+import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
+
+const getSiteOrigin = createServerFn({ method: "GET" }).handler(async () => {
+  const { getRequestHeader, getRequestUrl } = await import("@tanstack/react-start/server");
+  const url = getRequestUrl();
+  const forwardedHost = getRequestHeader("x-forwarded-host");
+  const forwardedProto = getRequestHeader("x-forwarded-proto");
+  const host = forwardedHost?.split(",")[0]?.trim() || url.host;
+  const proto =
+    forwardedProto?.split(",")[0]?.trim() ||
+    (url.protocol === "http:" && !host.startsWith("localhost") && !host.startsWith("127.")
+      ? "https"
+      : url.protocol.replace(":", ""));
+  return `${proto}://${host}`;
+});
 
 function NotFoundComponent() {
   return (
@@ -74,29 +89,66 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Despacho Jurídico Zavala | Servicios Jurídicos en Querétaro" },
-      { name: "description", content: "Asesoría jurídica en general en Santiago de Querétaro, zona norte cerca de Juriquilla. Derecho Familiar, Civil, Mercantil y Laboral con previa cita." },
-      { name: "author", content: "Despacho Jurídico Zavala" },
-      { property: "og:title", content: "Despacho Jurídico Zavala — Santiago de Querétaro" },
-      { property: "og:description", content: "Asesoría jurídica en general en zona norte de Querétaro. Atención profesional y seguimiento cercano en cada caso." },
-      { property: "og:type", content: "website" },
-      { property: "og:image", content: "/WhatsApp%20Image%202026-12-07%20at%202.09.21%20PM.jpeg" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Karla:wght@400;500;600&display=swap" },
-      { rel: "icon", href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231d293d' stroke='%23c89d54' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='15' fill='%23c89d54'%3EZ%3C/text%3E%3C/svg%3E", type: "image/svg+xml" },
-    ],
-  }),
+  loader: async () => {
+    if (typeof window !== "undefined") {
+      return { origin: window.location.origin };
+    }
+    return { origin: await getSiteOrigin() };
+  },
+  head: ({ loaderData }) => {
+    const origin =
+      loaderData?.origin ?? (typeof window !== "undefined" ? window.location.origin : "");
+    const ogImage = origin ? `${origin}/og-image.jpg` : "/og-image.jpg";
+    const ogTitle = "Despacho Jurídico Zavala — Santiago de Querétaro";
+    const ogDescription =
+      "Asesoría jurídica en general en zona norte de Querétaro, cerca de Juriquilla. Derecho Familiar, Civil, Mercantil y Laboral con previa cita.";
+    const ogAlt = "Fachada de Despacho Jurídico Zavala en Santiago de Querétaro";
+
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "Despacho Jurídico Zavala | Servicios Jurídicos en Querétaro" },
+        { name: "description", content: ogDescription },
+        { name: "author", content: "Despacho Jurídico Zavala" },
+        { property: "og:type", content: "website" },
+        { property: "og:locale", content: "es_MX" },
+        { property: "og:site_name", content: "Despacho Jurídico Zavala" },
+        ...(origin ? [{ property: "og:url", content: `${origin}/` }] : []),
+        { property: "og:title", content: ogTitle },
+        { property: "og:description", content: ogDescription },
+        { property: "og:image", content: ogImage },
+        ...(ogImage.startsWith("https://")
+          ? [{ property: "og:image:secure_url", content: ogImage }]
+          : []),
+        { property: "og:image:type", content: "image/jpeg" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: ogAlt },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: ogTitle },
+        { name: "twitter:description", content: ogDescription },
+        { name: "twitter:image", content: ogImage },
+        { name: "twitter:image:alt", content: ogAlt },
+      ],
+      links: [
+        {
+          rel: "stylesheet",
+          href: appCss,
+        },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Karla:wght@400;500;600&display=swap",
+        },
+        {
+          rel: "icon",
+          href: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231d293d' stroke='%23c89d54' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='15' fill='%23c89d54'%3EZ%3C/text%3E%3C/svg%3E",
+          type: "image/svg+xml",
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
