@@ -2,22 +2,25 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Phone, MapPin, Clock, Star, Scale, Home, FileText, HeartHandshake, Quote, Mail } from "lucide-react";
 
-const FOTO_EXTERIOR = "/WhatsApp%20Image%202026-12-07%20at%202.09.21%20PM.jpeg";
 const FOTO_FACHADA = "/WhatsApp%20Image%202026-12-07%20at%202.09.53%20PM.jpeg";
 const FOTO_BIBLIOTECA = "/WhatsApp%20Image%202026-12-07%20at%202.10.59%20PM.jpeg";
 
 const portadaFotos = [
   {
-    src: FOTO_EXTERIOR,
-    alt: "Fachada exterior de Despacho Jurídico Zavala en Santiago de Querétaro",
+    src: "/hero-4.jpg",
+    alt: "Biblioteca jurídica clásica con volúmenes de derecho",
   },
   {
-    src: FOTO_FACHADA,
-    alt: "Acceso principal y áreas jurídicas de Despacho Jurídico Zavala",
+    src: "/hero-2.jpg",
+    alt: "Estatua y balanza de la justicia",
   },
   {
-    src: FOTO_BIBLIOTECA,
-    alt: "Biblioteca y códigos legales del Despacho Jurídico Zavala",
+    src: "/hero-3.jpg",
+    alt: "Abogado revisando documentación jurídica",
+  },
+  {
+    src: "/hero-1.jpg",
+    alt: "Mazo judicial sobre escritorio de mármol",
   },
 ];
 
