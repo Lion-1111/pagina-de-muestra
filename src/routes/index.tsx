@@ -6,6 +6,21 @@ const FOTO_EXTERIOR = "/WhatsApp%20Image%202026-12-07%20at%202.09.21%20PM.jpeg";
 const FOTO_FACHADA = "/WhatsApp%20Image%202026-12-07%20at%202.09.53%20PM.jpeg";
 const FOTO_BIBLIOTECA = "/WhatsApp%20Image%202026-12-07%20at%202.10.59%20PM.jpeg";
 
+const portadaFotos = [
+  {
+    src: FOTO_EXTERIOR,
+    alt: "Fachada exterior de Despacho Jurídico Zavala en Santiago de Querétaro",
+  },
+  {
+    src: FOTO_FACHADA,
+    alt: "Acceso principal y áreas jurídicas de Despacho Jurídico Zavala",
+  },
+  {
+    src: FOTO_BIBLIOTECA,
+    alt: "Biblioteca y códigos legales del Despacho Jurídico Zavala",
+  },
+];
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -139,6 +154,18 @@ function Carrusel() {
 }
 
 function Index() {
+  const [slide, setSlide] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const totalSlides = portadaFotos.length;
+
+  useEffect(() => {
+    const id = setInterval(() => setSlide((v) => (v + 1) % totalSlides), 5000);
+    return () => clearInterval(id);
+  }, [slide, totalSlides]);
+
+  const prevSlide = () => setSlide((slide - 1 + totalSlides) % totalSlides);
+  const nextSlide = () => setSlide((slide + 1) % totalSlides);
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
       <header className="absolute inset-x-0 top-0 z-20">
@@ -166,14 +193,33 @@ function Index() {
       </header>
 
       {/* Portada */}
-      <section className="relative flex min-h-[72vh] items-center overflow-hidden sm:min-h-[75vh]">
-        <img
-          src={FOTO_EXTERIOR}
-          alt="Fachada exterior de Despacho Jurídico Zavala en Santiago de Querétaro"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
+      <section
+        className="relative flex min-h-[72vh] items-center overflow-hidden sm:min-h-[75vh]"
+        onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
+        onTouchEnd={(e) => {
+          if (touchStartX === null) return;
+          const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+          const diff = touchStartX - endX;
+          if (Math.abs(diff) > 40) {
+            if (diff > 0) nextSlide();
+            else prevSlide();
+          }
+          setTouchStartX(null);
+        }}
+      >
+        {portadaFotos.map((foto, idx) => (
+          <img
+            key={foto.src}
+            src={foto.src}
+            alt={foto.alt}
+            aria-hidden={idx !== slide}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${
+              idx === slide ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ))}
         <div className="absolute inset-0 bg-[oklch(0.16_0.04_258/0.78)] md:bg-transparent md:bg-hero-overlay" />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-24 text-primary-foreground sm:px-6 sm:py-28">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-12 pt-24 text-primary-foreground sm:px-6 sm:py-28">
           <div className="max-w-3xl">
             <p className="mb-4 text-[11px] uppercase tracking-[0.22em] text-accent sm:mb-6 sm:text-xs sm:tracking-[0.3em]">
               Servicios Jurídicos · Santiago de Querétaro, Qro.
@@ -201,11 +247,44 @@ function Index() {
                 Llamar ahora
               </a>
             </div>
-            <div className="mt-7 flex items-center gap-2.5 text-xs text-primary-foreground/85 sm:mt-8 sm:gap-3 sm:text-sm">
-              <Stars />
-              <span>
-                <strong className="text-primary-foreground">5.0</strong> · Reseñas de clientes en Google
-              </span>
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-4 sm:mt-8">
+              <div className="flex items-center gap-2.5 text-xs text-primary-foreground/85 sm:gap-3 sm:text-sm">
+                <Stars />
+                <span>
+                  <strong className="text-primary-foreground">5.0</strong> · Reseñas de clientes en Google
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  aria-label="Foto anterior"
+                  onClick={prevSlide}
+                  className="border border-primary-foreground/30 bg-primary/40 p-1.5 text-primary-foreground backdrop-blur-xs transition-colors hover:border-accent hover:text-accent"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <div className="flex items-center gap-1.5">
+                  {portadaFotos.map((_, k) => (
+                    <button
+                      type="button"
+                      key={k}
+                      aria-label={`Ver foto ${k + 1}`}
+                      onClick={() => setSlide(k)}
+                      className={`h-2 rounded-full transition-all ${
+                        k === slide ? "w-6 bg-accent" : "w-2 bg-primary-foreground/40 hover:bg-primary-foreground/70"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-label="Siguiente foto"
+                  onClick={nextSlide}
+                  className="border border-primary-foreground/30 bg-primary/40 p-1.5 text-primary-foreground backdrop-blur-xs transition-colors hover:border-accent hover:text-accent"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
